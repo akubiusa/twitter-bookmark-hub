@@ -1,3 +1,5 @@
+FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+
 # ---- Stage 1: ネイティブモジュールのビルドとデプロイパッケージの作成 ----
 FROM node:26-alpine AS builder
 
@@ -5,10 +7,12 @@ FROM node:26-alpine AS builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
+# pnpm は公式イメージからコピーする (corepack は使わない)
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+
 # ネイティブモジュール（better-sqlite3）のコンパイルに必要なツールをインストール
-# Node.js 25 以降は corepack が同梱されないため npm でインストールする
 RUN apk add --no-cache python3 make g++ gcompat libc6-compat && \
-    npm install -g corepack && corepack enable
+    ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /app
 

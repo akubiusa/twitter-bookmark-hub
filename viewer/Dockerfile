@@ -1,3 +1,5 @@
+FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+
 # ---- Stage 1: フロントエンドのビルド ----
 FROM node:26-alpine AS frontend-builder
 
@@ -5,12 +7,14 @@ FROM node:26-alpine AS frontend-builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
+# pnpm は公式イメージからコピーする (corepack は使わない)
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+
 # ネイティブモジュールのコンパイルに必要なツールをインストール
 # @twitter-bookmark-hub/shared が workspace:* 参照のためルート workspace 全体をフェッチする際に
 # better-sqlite3 など他パッケージの install スクリプトが実行されるため必要
-# Node.js 25 以降は corepack が同梱されないため npm でインストールする
 RUN apk add --no-cache python3 make g++ gcompat libc6-compat && \
-    npm install -g corepack && corepack enable
+    ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /app
 
@@ -46,10 +50,12 @@ FROM node:26-alpine AS backend-builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
+# pnpm は公式イメージからコピーする (corepack は使わない)
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+
 # ネイティブモジュール（better-sqlite3）のコンパイルに必要なツールをインストール
-# Node.js 25 以降は corepack が同梱されないため npm でインストールする
 RUN apk add --no-cache python3 make g++ gcompat libc6-compat && \
-    npm install -g corepack && corepack enable
+    ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /app
 
