@@ -92,7 +92,7 @@ jobs:
     if: always() && needs.approval-gate.result == 'success'
     uses: book000/templates/.github/workflows/reusable-docker.yml@master
     with:
-      # 1 回の呼び出しにまとめ、merge ごとのバージョンを 1 つにする（3 イメージは同じタグで公開される）
+      # 呼び出しごとにバージョンが採番されるため、イメージを分けず 1 回の呼び出しで渡す
       targets: >-
         [
           { imageName: "tomacheese/twitter-bookmark-hub-crawler", context: ".", file: "crawler/Dockerfile", packageName: "twitter-bookmark-hub-crawler" },
